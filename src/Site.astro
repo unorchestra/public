@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content'
+import { archive, keys, sections, home, intro, type Section } from './archive'
+import './site.css'
+
+interface Props { section?: Section; path?: string }
+const { section, path } = Astro.props
+const { rows, list, links, describe } = await archive()
+const item = rows.find(row => row.path === path)
+const d = item?.data
+const Content = item ? (await render(item.entry)).Content : null
+const title = d?.title || (section ? sections[section] : 'UN Symphony Orchestra')
+const assets = import.meta.glob<{default: ImageMetadata}>('./assets/blog/**/*.{jpg,jpeg,png,webp,avif,gif,svg}', {eager:true})
+const image = d?.image && assets[d.image.replace(/^\.\.\/\.\.\//, './')]?.default
+const groups = item ? keys.map(key => {
+  const forward = links(item).filter(row => row.section === key)
+  const back = list(key).filter(row => links(row).includes(item))
+  return {key, entries: [...new Set([...forward,...back])]}
+}) : [{key: section || 'concerts', entries: section ? list(section) : list('concerts').slice(0,3)}]
+const heading = (key: Section) => item?.section === 'concerts' && key === 'pieces' ? 'Programme selections'
+  : item?.section === 'concerts' && key === 'musicians' ? 'Featured musicians' : sections[key]
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{section ? title + ' | UN Symphony Orchestra' : title}</title>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href={home}><span>UN</span> Symphony Orchestra</a>
+    <nav aria-label="Main">{keys.map(k => <a href={home+k+'/'} aria-current={k===section ? (item?'true':'page') : undefined}>{sections[k]}</a>)}</nav>
+  </div></header>
+  <main>
+    <div class:list={['hero', {front: !section}]}>
+      <svg viewBox="0 0 760 490" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {Array.from({length:54},(_,i) => <path d={`M -30 ${385+i*4} C 210 ${420-i*9}, 390 ${-270+i*17}, 800 ${70+i*9}`} />)}
+        {Array.from({length:26},(_,i) => <path class="light" d={`M 90 540 Q ${405+i*12} ${510-i*14} 725 -40`} />)}
+      </svg>
+      <div class="wrap">
+        <div class="eyebrow">{section ? <a href={item ? home+section+'/' : home}>← {item ? sections[section] : 'Home'}</a> : 'New York City'}</div>
+        <h1>{section ? title : <>UN Symphony<br/><em>Orchestra</em></>}</h1>
+        <p>{item ? describe(item) : section ? intro[section] : 'The community orchestra of the United Nations in New York.'}</p>
+        {!section && <a class="button" href={home+'concerts/'}>Explore concerts ↗</a>}
+      </div>
+    </div>
+    <div class="wrap body">
+      {item && <article>
+        {image && <img src={image.src} width={image.width} height={image.height} alt={title}/>}
+        {d.instrumentation && <p>{d.instrumentation}{d.year && ' · '+d.year}</p>}
+        {d.year && !d.instrumentation && <p>Composed in {d.year}</p>}
+        {Content && <Content/>}
+        <div class="actions">
+          {d.tickets && <a href={d.tickets}>Tickets ↗</a>}
+          {d.programmeUrl && <a href={d.programmeUrl}>Full programme ↗</a>}
+          {d.url && !d.sample && <a href={d.url}>Open recording ↗</a>}
+          {d.source && <a href={d.source}>Original listing ↗</a>}
+        </div>
+      </article>}
+      {groups.filter(g => !item || g.entries.length).map(({key,entries}) => <section>
+        {(!section || item) && <div class="section-title"><h2>{section ? heading(key) : 'Recent concerts'}</h2><a href={home+key+'/'}>All {sections[key].toLowerCase()} →</a></div>}
+        {entries.length === 0 && <p>No entries yet.</p>}
+        {entries.map((row,i) => <a class="row" href={row.href}>
+          <span class="num">{String(i+1).padStart(2,'0')}</span>
+          <span class="name">{row.data.title}</span>
+          <span class="meta">{describe(row)}</span><span class="arrow">↗</span>
+        </a>)}
+      </section>)}
+      {!section && <section><h2>Explore the orchestra</h2><div class="grid">
+        {keys.filter(k=>k!=='concerts').map(k=><a href={home+k+'/'}><strong>{sections[k]} ↗</strong>{intro[k]}</a>)}
+      </div></section>}
+    </div>
+  </main>
+  <footer><div class="wrap bar"><a class="brand" href={home}>UN Symphony Orchestra</a><a href={home+'blog/'}>Field notes ↗</a></div></footer>
+</body>
+</html>

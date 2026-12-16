@@ -2,6 +2,275 @@ media:
   input: src/assets/blog
   output: ../../assets/blog
 content:
+  - name: board
+    label: Board
+    type: collection
+    path: src/content/board
+    filename: '{primary}.md'
+    fields:
+      - name: title
+        label: Full name
+        type: string
+        required: true
+      - name: role
+        label: Post
+        type: string
+        required: true
+      - name: order
+        label: Display order
+        type: number
+      - name: musician
+        label: Musician
+        type: reference
+        options:
+          collection: musicians
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+      - name: conductor
+        label: Conductor
+        type: reference
+        options:
+          collection: conductors
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+      - name: image
+        label: Portrait or artwork
+        type: image
+      - name: source
+        label: Source URL
+        type: string
+      - name: body
+        label: Notes or biography
+        type: rich-text
+  - name: conductors
+    label: Conductors
+    type: collection
+    path: src/content/conductors
+    filename: '{primary}.md'
+    fields:
+      - name: title
+        label: Full name
+        type: string
+        required: true
+      - name: role
+        label: Position
+        type: string
+        required: true
+      - name: image
+        label: Portrait or artwork
+        type: image
+      - name: source
+        label: Source URL
+        type: string
+      - name: body
+        label: Notes or biography
+        type: rich-text
+  - name: musicians
+    label: Musicians
+    type: collection
+    path: src/content/musicians
+    filename: '{primary}.md'
+    fields:
+      - name: title
+        label: Full name
+        type: string
+        required: true
+      - name: instrument
+        label: Instrument
+        type: string
+        required: true
+      - name: section
+        label: Section
+        type: string
+      - name: joined
+        label: Member since
+        type: number
+      - name: image
+        label: Portrait or artwork
+        type: image
+      - name: source
+        label: Source URL
+        type: string
+      - name: body
+        label: Notes or biography
+        type: rich-text
+  - name: concerts
+    label: Concerts
+    type: collection
+    path: src/content/concerts
+    filename: '{primary}.md'
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Concert date
+        type: date
+        required: true
+      - name: time
+        label: Local time
+        type: string
+      - name: venue
+        label: Venue
+        type: string
+        required: true
+      - name: city
+        label: City
+        type: string
+      - name: conductors
+        label: Conductors
+        type: reference
+        options:
+          collection: conductors
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+          multiple: true
+      - name: musicians
+        label: Featured musicians
+        type: reference
+        options:
+          collection: musicians
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+          multiple: true
+      - name: programme
+        label: Pieces in performance order
+        type: reference
+        options:
+          collection: pieces
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+          multiple: true
+      - name: tickets
+        label: Ticket URL
+        type: string
+      - name: programmeUrl
+        label: Programme URL
+        type: string
+      - name: image
+        label: Portrait or artwork
+        type: image
+      - name: source
+        label: Source URL
+        type: string
+      - name: body
+        label: Notes or biography
+        type: rich-text
+  - name: recordings
+    label: Recordings
+    type: collection
+    path: src/content/recordings
+    filename: '{primary}.md'
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: concert
+        label: Concert
+        type: reference
+        options:
+          collection: concerts
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+      - name: piece
+        label: Piece
+        type: reference
+        options:
+          collection: pieces
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+      - name: format
+        label: Format
+        type: string
+      - name: duration
+        label: Duration
+        type: string
+      - name: url
+        label: Recording URL
+        type: string
+      - name: sample
+        label: Sample entry
+        type: boolean
+      - name: image
+        label: Portrait or artwork
+        type: image
+      - name: source
+        label: Source URL
+        type: string
+      - name: body
+        label: Notes or biography
+        type: rich-text
+  - name: pieces
+    label: Pieces
+    type: collection
+    path: src/content/pieces
+    filename: '{primary}.md'
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: composers
+        label: Composers
+        type: reference
+        options:
+          collection: composers
+          value: '{path}'
+          label: '{fields.title}'
+          search: title
+          multiple: true
+      - name: catalogue
+        label: Catalogue number
+        type: string
+      - name: year
+        label: Year composed
+        type: number
+      - name: instrumentation
+        label: Instrumentation
+        type: string
+      - name: image
+        label: Portrait or artwork
+        type: image
+      - name: source
+        label: Source URL
+        type: string
+      - name: body
+        label: Notes or biography
+        type: rich-text
+  - name: composers
+    label: Composers
+    type: collection
+    path: src/content/composers
+    filename: '{primary}.md'
+    fields:
+      - name: title
+        label: Full name
+        type: string
+        required: true
+      - name: born
+        label: Birth year
+        type: number
+      - name: died
+        label: Death year
+        type: number
+      - name: image
+        label: Portrait or artwork
+        type: image
+      - name: source
+        label: Source URL
+        type: string
+      - name: body
+        label: Notes or biography
+        type: rich-text
   - name: blog
     label: Blog
     type: collection

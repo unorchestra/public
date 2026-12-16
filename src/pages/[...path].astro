@@ -1,0 +1,13 @@
+---
+import { archive, keys } from '../archive'
+import Site from '../Site.astro'
+
+export async function getStaticPaths() {
+  const { rows } = await archive()
+  return [
+    ...keys.map(section => ({params: {path: section}, props: {section}})),
+    ...rows.map(({section,path}) => ({params: {path}, props: {section, path}})),
+  ]
+}
+---
+<Site {...Astro.props} />
